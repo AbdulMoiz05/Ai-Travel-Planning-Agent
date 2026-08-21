@@ -1,0 +1,23 @@
+# Environment variables (contains secrets - NEVER commit)
+.env
+.env.local
+*.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.python-version/
+
+# Runtime data files (regenerated each run)
+context_backup.json
+itinerary.json
+*.db
+*.db-shm
+*.db-wal
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
