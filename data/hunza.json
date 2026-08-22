@@ -1,0 +1,28 @@
+{
+  "city": "Hunza",
+  "places": [
+    "Altit Fort",
+    "Baltit Fort",
+    "Attabad Lake",
+    "Passu Cones",
+    "Khunjerab Pass",
+    "Eagle's Nest Viewpoint",
+    "Hussaini Suspension Bridge",
+    "Karimabad Bazaar"
+  ],
+  "hotels": [
+    {
+      "name": "Serena Hotel Hunza",
+      "price_pkr": 30000
+    },
+    {
+      "name": "Darbar Hotel Hunza",
+      "price_pkr": 18000
+    },
+    {
+      "name": "Hunza Embassy Hotel",
+      "price_pkr": 12000
+    }
+  ],
+  "budget_per_day_pkr": 18000
+}

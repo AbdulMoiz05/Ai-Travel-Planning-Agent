@@ -1,0 +1,28 @@
+{
+  "city": "Islamabad",
+  "places": [
+    "Faisal Mosque",
+    "Daman-e-Koh",
+    "Monal Restaurant",
+    "Pakistan Monument",
+    "Lok Virsa Museum",
+    "Rawal Lake",
+    "Saidpur Village",
+    "Margalla Hills"
+  ],
+  "hotels": [
+    {
+      "name": "Serena Hotel Islamabad",
+      "price_pkr": 45000
+    },
+    {
+      "name": "Marriott Islamabad",
+      "price_pkr": 38000
+    },
+    {
+      "name": "Islamabad Hotel",
+      "price_pkr": 12000
+    }
+  ],
+  "budget_per_day_pkr": 15000
+}

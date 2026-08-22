@@ -1,0 +1,28 @@
+{
+  "city": "Murree",
+  "places": [
+    "Mall Road",
+    "Pindi Point",
+    "Kashmir Point",
+    "Patriata Chairlift",
+    "Ayubia National Park",
+    "Nathia Gali",
+    "Bhurban",
+    "GPO Chowk"
+  ],
+  "hotels": [
+    {
+      "name": "Pearl Continental Bhurban",
+      "price_pkr": 25000
+    },
+    {
+      "name": "Lockwood Hotel Murree",
+      "price_pkr": 15000
+    },
+    {
+      "name": "Hotel One Mall Road",
+      "price_pkr": 8000
+    }
+  ],
+  "budget_per_day_pkr": 10000
+}

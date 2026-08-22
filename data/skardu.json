@@ -1,0 +1,28 @@
+{
+  "city": "Skardu",
+  "places": [
+    "Shangrila Resort",
+    "Kachura Lake",
+    "Deosai National Park",
+    "Katpana Cold Desert",
+    "Blanco Fort",
+    "Heer Waterfall",
+    "Manthokha Waterfall",
+    "Sarfaranga Cold Desert"
+  ],
+  "hotels": [
+    {
+      "name": "Shangrila Resort Skardu",
+      "price_pkr": 28000
+    },
+    {
+      "name": "PTDC Motel Skardu",
+      "price_pkr": 15000
+    },
+    {
+      "name": "K-2 Motel Skardu",
+      "price_pkr": 10000
+    }
+  ],
+  "budget_per_day_pkr": 16000
+}

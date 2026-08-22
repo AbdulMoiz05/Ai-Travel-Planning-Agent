@@ -2,7 +2,7 @@
 Groq-powered Travel Planning Agent.
 
 Replaces the deprecated `google.generativeai` package with the official `groq`
-Python client using the `llama-3.3-70b-versatile` model. The agent keeps the
+Python client using the `llama-3.1-8b-instant` model. The agent keeps the
 same high-level behaviour and capabilities: context-aware planning, tool
 calling, guardrails, budget estimation, and travel tips.
 
@@ -38,7 +38,7 @@ load_dotenv()
 # ---------------------------------------------------------------------------
 # Public configuration
 # ---------------------------------------------------------------------------
-MODEL_NAME = ""llama-3.1-70b-versatile"
+MODEL_NAME = "llama-3.1-8b-instant"
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 SYSTEM_PROMPT = """You are an expert AI travel planner. Help users plan trips, create itineraries,
@@ -262,50 +262,24 @@ class GroqTravelAgent:
     # Offline heuristic fallback (no network, no rate limits)
     # ------------------------------------------------------------------
     def _offline_response(self, user_input: str, context: TravelContext) -> str:
-        """Generate a complete itinerary, budget, and travel tips locally."""
+        """Generate a real, PKR-based itinerary offline from data/<city>.json."""
+        offline_plan = get_offline_plan(user_input)
+        if not offline_plan.startswith("I have data for"):
+            # Real JSON plan found - keep context updated.
+            destination = self._extract_destination(user_input, context)
+            context.destination = destination
+            return offline_plan
+
+        # No data for this city - build a small generic PKR plan.
         destination = self._extract_destination(user_input, context)
         num_days = self._extract_days(user_input, context)
-        budget = self._extract_budget(user_input, context)
-        interests = self._extract_interests(user_input, context)
-
-        if not budget:
-            budget = float(num_days * 150 + 400)
-
-        # Keep the context updated so follow-up messages stay coherent offline.
         context.destination = destination
-        context.budget = round(budget, 1)
-        if interests:
-            context.interests = interests
-
-        itinerary = []
-        for day_num in range(1, num_days + 1):
-            acts = []
-            for interest in interests:
-                pool = OFFLINE_ACTIVITIES.get(interest, OFFLINE_ACTIVITIES["default"])
-                acts.append(pool[(day_num - 1) % len(pool)])
-            defaults = OFFLINE_ACTIVITIES["default"]
-            while len(acts) < 3:
-                acts.append(defaults[len(acts)])
-            itinerary.append(
-                {
-                    "day": day_num,
-                    "title": f"Day {day_num} - {destination}",
-                    "activities": acts[:3],
-                }
-            )
-        context.current_itinerary = itinerary
-
         lines = [
-            f"{num_days}-Day Itinerary Plan for {destination}",
+            f"{num_days}-Day Itinerary Plan for {destination} (PKR Budget)",
+            offline_plan,
             "",
-            "Day-Wise Plan:",
+            self._budget_text(context.budget or 15000 * num_days, num_days),
         ]
-        for day in itinerary:
-            lines.append(f"  Day {day['day']}: {', '.join(day['activities'])}")
-        lines.append("")
-        lines.append(self._budget_text(budget, num_days))
-        lines.append("")
-        lines.append(self._tips_text(destination))
         return "\n".join(lines)
 
     def estimate_budget(self, total_budget: float, num_days: int) -> str:
@@ -313,7 +287,7 @@ class GroqTravelAgent:
         return self._budget_text(total_budget, num_days)
 
     def _budget_text(self, budget: float, num_days: int) -> str:
-        """Build a text breakdown of an estimated budget."""
+        """Build a text breakdown of an estimated budget in PKR."""
         budget = float(budget)
         flights = round(budget * 0.20)
         remaining = max(budget - flights, 0)
@@ -324,13 +298,13 @@ class GroqTravelAgent:
         misc = max(round(daily - hotel - food - acts), 0)
         return "\n".join(
             [
-                "Budget Estimate (approx.):",
-                f"  - Flights (round-trip):            ${flights}",
-                f"  - Hotels (${hotel}/night x {num_days}):    ${hotel * num_days}",
-                f"  - Food (${food}/day x {num_days}):          ${food * num_days}",
-                f"  - Activities (${acts}/day x {num_days}):      ${acts * num_days}",
-                f"  - Transport & misc (${misc}/day):       ${misc * num_days}",
-                f"  - TOTAL (estimated):              ${round(budget)}",
+                "Budget Estimate (approx., PKR):",
+                f"  - Flights (round-trip):            PKR {flights}",
+                f"  - Hotels (PKR {hotel}/night x {num_days}):    PKR {hotel * num_days}",
+                f"  - Food (PKR {food}/day x {num_days}):          PKR {food * num_days}",
+                f"  - Activities (PKR {acts}/day x {num_days}):      PKR {acts * num_days}",
+                f"  - Transport & misc (PKR {misc}/day):       PKR {misc * num_days}",
+                f"  - TOTAL (estimated):              PKR {round(budget)}",
             ]
         )
 
@@ -364,7 +338,7 @@ class GroqTravelAgent:
         if context.travel_dates:
             summary.append(f"Travel Dates: {context.travel_dates}")
         if context.budget:
-            summary.append(f"Total Budget: ${context.budget:.2f} USD")
+            summary.append(f"Total Budget: PKR {context.budget:.0f}")
         if context.interests:
             summary.append(f"Interests: {', '.join(context.interests)}")
         if context.current_itinerary:
@@ -426,6 +400,33 @@ class GroqTravelAgent:
     def clear_history(self):
         """Clear conversation history."""
         self.conversation_history = []
+
+
+def get_offline_plan(city):
+    """Read a real, PKR-based plan from data/<city>.json for offline mode."""
+    import os
+    import json
+
+    city = city.lower().strip()
+    # find city name inside text
+    for known in ["islamabad", "lahore", "murree", "hunza", "skardu"]:
+        if known in city:
+            city = known
+            break
+
+    path = f"data/{city}.json"
+    if os.path.exists(path):
+        with open(path) as f:
+            d = json.load(f)
+            # Build REAL plan from JSON
+            plan = f"3-Day Plan for {d['city']} (PKR Budget)\n"
+            plan += f"Day 1: {', '.join(d['places'][:2])}\n"
+            plan += f"Day 2: {', '.join(d['places'][2:4])}\n"
+            plan += f"Day 3: {', '.join(d['places'][4:])} + Shopping\n"
+            plan += f"\nHotels: {d['hotels'][0]['name']} - {d['hotels'][0]['price_pkr']} PKR/night\n"
+            plan += f"Budget per day: {d['budget_per_day_pkr']} PKR\n"
+            return plan
+    return "I have data for Islamabad, Lahore, Murree, Hunza, Skardu. Which city?"
 
 
 # Global agent instance (used by main.py and imports).

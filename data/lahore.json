@@ -1,0 +1,28 @@
+{
+  "city": "Lahore",
+  "places": [
+    "Badshahi Mosque",
+    "Lahore Fort",
+    "Shalimar Gardens",
+    "Minar-e-Pakistan",
+    "Lahore Museum",
+    "Wazir Khan Mosque",
+    "Anarkali Bazaar",
+    "Food Street Fort Road"
+  ],
+  "hotels": [
+    {
+      "name": "Pearl Continental Lahore",
+      "price_pkr": 35000
+    },
+    {
+      "name": "Avari Hotel Lahore",
+      "price_pkr": 28000
+    },
+    {
+      "name": "Hotel One Lahore",
+      "price_pkr": 10000
+    }
+  ],
+  "budget_per_day_pkr": 12000
+}
