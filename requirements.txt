@@ -1,4 +1,6 @@
 # AI Travel Planning Agent - Requirements
-google-generativeai>=0.8.0
+# Groq client for llama-3.3-70b-versatile.
+# Configured via GROQ_API_KEY in .env. When the key is unset the agent runs a
+# fully offline heuristic planner with no rate limits.
+groq>=1.0.0
 python-dotenv>=1.0.0
-

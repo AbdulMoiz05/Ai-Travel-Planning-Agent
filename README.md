@@ -1,14 +1,17 @@
 # AI Travel Planning Agent
 
-A conversational travel planning agent built with OpenAI Agents SDK that remembers past context to dynamically update itineraries while refusing out-of-scope requests using Guardrails.
+A conversational, context-aware travel planning agent built with the **Groq** API
+(model: `llama-3.3-70b-versatile`). It remembers prior context to dynamically update
+itineraries, refuses out-of-scope requests via guardrails, and can run **fully offline**
+with no API key and no rate limits.
 
 ## Features
 
-- **Context-Aware Planning**: Remembers previous conversations and updates itineraries dynamically
-- **Input Guardrails**: Politely refuses non-travel-related requests
-- **Output Guardrails**: Ensures complete itineraries with day-wise plans, budgets, and tips
-- **Persistent Sessions**: SQLite-backed session storage survives restarts
-- **Custom Tools**: Flight prices, hotel options, itinerary management
+- **Context-aware planning** - Remembers prior conversations and updates it itineraries
+- **Input guardrails** - Politely refuses non-travel-related requests
+- **Output guardrails** - Ensures complete responses (day-wise plan + budget + tips)
+- **Offline/online dual mode** - Uses Groq when GROQ_API_KEY is set, else a local planner
+- **Custom tools** - Flight prices, hotels, itinerary creation/updates, travel tips
 
 ## Installation
 
@@ -18,95 +21,71 @@ pip install -r requirements.txt
 
 ## Setup
 
-1. Copy `.env` and add your OpenAI API key:
+1. Get a free API key at [console.groq.com](https://console.groq.com).
+2. Copy `.env` and set your key:
    ```
-   OPENAI_API_KEY=sk-your-actual-key-here
+   GROQ_API_KEY=gsk-your-actual-key-here
    ```
-
-2. Run the agent:
+   If you leave it empty, the agent still works fully offline.
+3. Run the agent:
    ```bash
    python main.py
    ```
 
+## How the model is picked
+
+- The default model is `llama-3.3-70b-versatile` (see `MODEL_NAME` in
+  `travel_agent/gemini_agent.py`).
+- When `GROQ_API_KEY` is missing, or the API is rate-limited / unreachable (HTTP 429,
+  quota, timeouts), the agent transparently falls back to a built-in heuristic that
+  produces an itinerary, a budget estimate, and travel ideas locally - so it never
+  stops working.
+
 ## Example Session
 
 ```
-🌍  AI TRAVEL PLANNING AGENT  ✈️
-============================================================
+🤖  AI TRAVEL PLANNING AGENT  (Groq / Llama 3.3)
 
 👤 You: Plan 5 days in Turkey, budget $2000, interested in history and food
 
-🤖 Agent: 🗓️ 5-Day Itinerary for Turkey
-💰 Total Budget: $2000 USD
+🤖 Agent: 5-Day Itinerary Plan for Turkey
+Day-Wise Plan:
+  Day 1: ...
+  ...
+Budget Estimate (approx.):
+  ...
+Travel Ideas for Turkey:
+  ...
 
-Day 1: Visit historical museum, Food tour, Morning sightseeing
-Day 2: Explore old town, Cooking class, Afternoon exploration
-Day 3: Ancient ruins tour, Local market visit, Evening relaxation
-Day 4: Visit historical museum, Food tour, Morning sightseeing
-Day 5: Explore old town, Cooking class, Afternoon exploration
-
-💡 Tips: Book early, keep document copies, try local food!
-
-👤 You: Make day 3 more relaxed
-
-🤖 Agent: ✅ Updated! Changes: Made Day 3 more relaxed. Now has 5 days.
-
-👤 You: Add a day in Istanbul at the end
-
-🤖 Agent: ✅ Updated! Changes: Added Day 6. Now has 6 days.
+👤 You: Add a day in Istanbul
+🤖 Agent: Updated! ...
 
 👤 You: Write python code for sorting
-
-🤖 Agent: 🚫 I'm your dedicated travel planner! I can only help with travel-related queries.
-
-I'm happy to assist with:
-✈️ Flights and airlines
-🏨 Hotels and accommodations
-🗺️ Itineraries and trip planning
-...
+🚫 I'm your dedicated travel planner! ...
 
 👤 You: quit
-
-🤖 Safe travels! Your itinerary has been saved. Goodbye! 👋
+🤖 Safe travels! ...
 ```
 
 ## Project Structure
 
 ```
 travel_agent/
-├── __init__.py      # Package exports
+├── __init__.py
 ├── context.py       # TravelContext dataclass
-├── agent.py         # TravelPlannerAgent definition
-├── guardrails.py    # Input/output guardrails
-└── tools.py         # Custom function tools
+├── gemini_agent.py  # Groq/Llama agent + offline fallback
+├── guardrails.py    # Offline input/output guardrails
+└── tools.py         # Custom function tools + JSON schemas
 
-main.py              # Conversation loop
-requirements.txt     # Dependencies
-.env                 # API key configuration
-itinerary.json       # Saved itinerary (auto-generated)
-travel_sessions.db   # Session database (auto-generated)
+main.py              # conversation loop
+.env                 # GROQ_API_KEY (optional)
 ```
-
-## Tools Available
-
-1. **get_flight_prices** - Mock flight search between cities
-2. **get_hotel_options** - Find hotels within budget
-3. **create_itinerary_tool** - Create a new trip plan
-4. **update_itinerary_tool** - Modify existing itinerary
-5. **get_travel_tips** - Packing, safety, and cultural tips
 
 ## Guardrails
 
-### Input Guardrail
+### Input guardrail
 - Blocks coding, homework, politics, medical advice, etc.
-- Only allows travel-related queries
+- Only allows travel-related queries (deterministic keyword check, offline).
 
-### Output Guardrail
-- Ensures responses include:
-  - Day-wise plan
-  - Budget estimate
-  - Travel tips
-
-## License
-
-MIT
+### Output guardrail
+- Ensures responses include day-wise plan, budget estimate, and travel ideas.
